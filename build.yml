@@ -1,0 +1,42 @@
+name: Build Desktop PC Standalone Client
+
+on:
+  push:
+    branches:
+      - main
+      - release/*
+
+jobs:
+  build-windows:
+    name: Build Windows x64 DirectX12
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v3
+        with:
+          path: Library
+          key: Library-PCStandard-${{ hashFiles('Packages/manifest.json') }}
+          restore-keys: Library-PCStandard-
+
+      - name: Unity Builder Process
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: StandaloneWindows64
+          buildName: CourtVision_Desktop_x64
+          buildsPath: build/Desktop
+          customParameters: -enable-gltf -graphicsDeviceType DirectX12
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: CourtVision-PC-Executable
+          path: build/Desktop
